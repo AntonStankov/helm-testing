@@ -1,0 +1,10 @@
+apiVersion: v2
+name: helm-repo
+version: 0.1.1
+description: A Helm chart for deploying the Helm chart repository (nginx-based) to Kubernetes
+appVersion: "1.0"
+
+maintainers:
+  - name: Anton Stankov
+
+# No dependencies

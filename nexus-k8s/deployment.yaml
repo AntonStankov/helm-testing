@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexus
+  namespace: nexus
+  labels:
+    app: nexus
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nexus
+  template:
+    metadata:
+      labels:
+        app: nexus
+    spec:
+      securityContext:
+        runAsUser: 997
+        runAsGroup: 997
+        fsGroup: 997
+      containers:
+      - name: nexus
+        image: sonatype/nexus3:3.45.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8081
+          name: http
+          protocol: TCP
+        - containerPort: 8082
+          name: docker-group
+          protocol: TCP
+        - containerPort: 8083
+          name: docker-hosted
+          protocol: TCP
+        env:
+        - name: INSTALL4J_ADD_VM_PARAMS
+          value: "-Xms2g -Xmx2g -XX:MaxDirectMemorySize=2g"
+        - name: NEXUS_SECURITY_RANDOMPASSWORD
+          value: "false"
+        volumeMounts:
+        - name: nexus-data
+          mountPath: /nexus-data
+        - name: nexus-config
+          mountPath: /opt/sonatype/nexus/etc/nexus.properties
+          subPath: nexus.properties
+        livenessProbe:
+          httpGet:
+            path: /service/rest/v1/status
+            port: 8081
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /service/rest/v1/status
+            port: 8081
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+      volumes:
+      - name: nexus-data
+        persistentVolumeClaim:
+          claimName: nexus-data-pvc
+      - name: nexus-config
+        configMap:
+          name: nexus-config

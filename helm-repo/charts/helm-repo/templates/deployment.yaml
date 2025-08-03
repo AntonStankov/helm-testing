@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "helm-repo.fullname" . }}
+  labels:
+    app: {{ include "helm-repo.name" . }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "helm-repo.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "helm-repo.name" . }}
+    spec:
+      containers:
+        - name: nginx
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: charts
+              mountPath: /usr/share/nginx/html/charts
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+      volumes:
+        - name: charts
+          emptyDir: {}
+        - name: nginx-conf
+          configMap:
+            name: {{ include "helm-repo.fullname" . }}-nginx-conf

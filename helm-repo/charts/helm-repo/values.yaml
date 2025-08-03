@@ -1,0 +1,4 @@
+image:
+  repository: antonst07/nginx-helm-repo-v12
+  tag: latest
+  pullPolicy: IfNotPresent

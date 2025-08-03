@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexus-config
+  namespace: nexus
+  labels:
+    app: nexus
+data:
+  nexus.properties: |
+    # Nexus configuration
+    nexus.security.randompassword=false
+    nexus.cleanup.retainDays=7
+    nexus.scripts.allowCreation=true
+  jvm.options: |
+    -Xms2g
+    -Xmx2g
+    -XX:MaxDirectMemorySize=2g
+    -XX:+UnlockExperimentalVMOptions
+    -XX:+UseCGroupMemoryLimitForHeap
+    -Djava.util.prefs.userRoot=/nexus-data/javaprefs
